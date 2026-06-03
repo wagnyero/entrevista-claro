@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
@@ -22,18 +22,14 @@ class OrderController extends Controller
             return [
                 'id' => $order->id,
                 'user' => $order->user->name,
-                'total' => $order->items->sum('price')
+                'total' => $order->items->sum('price'),
             ];
         }));
     }
 
-    public function store(
-        StoreOrderRequest $request
-    ): JsonResponse {
-
-        $order = $this->orderService->create(
-            $request->validated()
-        );
+    public function store(Request $request): JsonResponse 
+    {
+        $order = $this->orderService->create($request->all());
 
         return response()->json([
             'message' => 'Order created successfully',
